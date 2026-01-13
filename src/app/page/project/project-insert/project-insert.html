@@ -1,0 +1,69 @@
+<div class="container">
+  <div class="form-card">
+    <h2>Nuevo Proyecto</h2>
+
+    <form [formGroup]="formProject" (ngSubmit)="createProject()">
+      <div class="form-group">
+        <label for="name">Nombre del Proyecto *</label>
+        <input
+          type="text"
+          id="name"
+          formControlName="name"
+          placeholder="Ej: Implementación ERP"
+          class="form-control"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="clientName">Cliente *</label>
+        <input
+          type="text"
+          id="clientName"
+          formControlName="clientName"
+          placeholder="Ej: Empresa XYZ S.A."
+          class="form-control"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="assignedManager">Asignar a Manager *</label>
+        <select
+          id="assignedManager"
+          formControlName="assignedManager"
+          class="form-control"
+        >
+          <option value="">Seleccione un manager</option>
+          <option *ngFor="let manager of managers" [value]="manager.userName">
+            {{ manager.userName }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="totalBudget">Presupuesto Total (S/.) *</label>
+        <input
+          type="number"
+          id="totalBudget"
+          formControlName="totalBudget"
+          placeholder="Ej: 150000.00"
+          step="0.01"
+          min="0"
+          class="form-control"
+        />
+      </div>
+
+      <div *ngIf="message" [class]="'message message-' + messageType">
+        {{ message }}
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="cancel()" [disabled]="loading">
+          Cancelar
+        </button>
+        <button type="submit" class="btn-primary" [disabled]="loading">
+          {{ loading ? 'Creando...' : 'Crear Proyecto' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,184 @@
+<div class="container">
+  <header class="header" *ngIf="userRole !== 'ADMINISTRATOR'">
+    <div class="header-left">
+      <h1>FINANZAPP - Detalle del Proyecto</h1>
+    </div>
+    <div class="header-right">
+      <span class="user-info">{{ userName }} ({{ userRole }})</span>
+      <button class="btn-secondary" (click)="logout()">Cerrar Sesión</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <button class="btn-secondary" (click)="goBack()">← Volver</button>
+    <div class="toolbar-right">
+      <button *ngIf="canManageVisibility()" 
+              [class]="project?.visible ? 'btn-warning' : 'btn-success'" 
+              (click)="toggleVisibility()">
+        {{ project?.visible ? '👁️ Ocultar de Viewers' : '👁️‍🗨️ Mostrar a Viewers' }}
+      </button>
+      <button *ngIf="canGenerateReport()" class="btn-info" (click)="generateReport()">📄 Generar PDF</button>
+      <button *ngIf="canGenerateReport()" class="btn-excel" (click)="exportToExcel()">📊 Exportar Excel</button>
+      <button *ngIf="canRegisterExpense()" class="btn-primary" (click)="addExpense()">+ Registrar Gasto</button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading">
+    Cargando proyecto...
+  </div>
+
+  <div *ngIf="!loading && project" class="detail-container">
+    <!-- Información del Proyecto -->
+    <div class="project-info-card">
+      <div class="card-header">
+        <h2>{{ project.name }}</h2>
+        <span [class]="'status-badge ' + getStatusClass(project.status)">
+          {{ getStatusText(project.status) }}
+        </span>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-item">
+          <label>Cliente:</label>
+          <span>{{ project.clientName }}</span>
+        </div>
+        <div class="info-item">
+          <label>Presupuesto Total:</label>
+          <span class="amount">S/. {{ project.totalBudget | number:'1.2-2' }}</span>
+        </div>
+        <div class="info-item">
+          <label>Total Gastado:</label>
+          <span class="amount spent">S/. {{ project.totalSpent | number:'1.2-2' }}</span>
+        </div>
+        <div class="info-item">
+          <label>Disponible:</label>
+          <span class="amount available">S/. {{ project.availableBudget | number:'1.2-2' }}</span>
+        </div>
+      </div>
+
+      <div class="progress-section">
+        <div class="progress-bar">
+          <div
+            class="progress-fill"
+            [style.width.%]="project.usagePercentage"
+            [class]="getStatusClass(project.status)">
+          </div>
+        </div>
+        <p class="progress-text">{{ project.usagePercentage | number:'1.1-1' }}% del presupuesto utilizado</p>
+      </div>
+    </div>
+
+    <!-- Lista de Gastos -->
+    <div class="expenses-card">
+      <h3>Historial de Gastos</h3>
+
+      <div *ngIf="expenses.length === 0" class="empty-state">
+        <p>No hay gastos registrados para este proyecto</p>
+      </div>
+
+      <div *ngIf="expenses.length > 0" class="expenses-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Descripción</th>
+              <th>Categoría</th>
+              <th>Responsable</th>
+              <th>Monto</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let expense of expenses">
+              <td>{{ expense.expenseDate | date:'dd/MM/yyyy' }}</td>
+              <td>{{ expense.description }}</td>
+              <td>{{ expense.categoryName }}</td>
+              <td>{{ expense.responsibleName }}</td>
+              <td class="amount">S/. {{ expense.amount | number:'1.2-2' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Presupuestos por Categoría -->
+    <div *ngIf="canManageBudgets()" class="category-budgets-card">
+      <div class="card-header-actions">
+        <h3>Presupuestos por Categoría</h3>
+        <button class="btn-add-budget" (click)="toggleBudgetForm()">
+          {{ showBudgetForm ? '✕ Cancelar' : '+ Asignar Presupuesto' }}
+        </button>
+      </div>
+
+      <!-- Formulario para asignar presupuesto -->
+      <div *ngIf="showBudgetForm" class="budget-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Categoría</label>
+            <select [(ngModel)]="budgetForm.idCategory" class="form-control">
+              <option value="">Seleccione categoría</option>
+              <option *ngFor="let cat of availableCategories" [value]="cat.idCategory">
+                {{cat.name}}
+              </option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Presupuesto (S/)</label>
+            <input type="number" [(ngModel)]="budgetForm.allocatedBudget" 
+                   class="form-control" placeholder="0.00" step="0.01" min="0.01">
+          </div>
+          <div class="form-group">
+            <button class="btn-save" (click)="saveBudget()">Guardar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lista de presupuestos -->
+      <div *ngIf="categoryBudgets.length > 0" class="budgets-list">
+        <div *ngFor="let budget of categoryBudgets" class="budget-item">
+          <div class="budget-header">
+            <span class="category-name">{{budget.categoryName}}</span>
+            <span [class]="'budget-status ' + getBudgetStatusClass(budget.status)">
+              {{getBudgetStatusText(budget.status)}}
+            </span>
+          </div>
+          <div class="budget-amounts">
+            <div class="amount-row">
+              <span>Presupuesto:</span>
+              <strong>S/ {{budget.allocatedBudget | number:'1.2-2'}}</strong>
+            </div>
+            <div class="amount-row">
+              <span>Gastado:</span>
+              <strong class="spent">S/ {{budget.spentAmount | number:'1.2-2'}}</strong>
+            </div>
+            <div class="amount-row">
+              <span>Disponible:</span>
+              <strong class="available">S/ {{budget.availableBudget | number:'1.2-2'}}</strong>
+            </div>
+          </div>
+          <div class="budget-progress">
+            <div class="progress-bar-container">
+              <div class="progress-bar-fill" 
+                   [style.width.%]="budget.usagePercentage"
+                   [class]="getBudgetStatusClass(budget.status)">
+              </div>
+            </div>
+            <span class="progress-text">{{budget.usagePercentage | number:'1.1-1'}}% utilizado</span>
+          </div>
+          <button *ngIf="canManageBudgets()" class="btn-delete-budget" 
+                  (click)="deleteBudget(budget.idCategoryBudget, budget.categoryName)">
+            Eliminar
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="categoryBudgets.length === 0 && !showBudgetForm" class="empty-budgets">
+        <p>No hay presupuestos asignados por categoría</p>
+        <p class="hint">Asigna presupuestos específicos para controlar mejor los gastos de cada categoría</p>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && !project" class="empty-state">
+    <p>Proyecto no encontrado</p>
+  </div>
+</div>

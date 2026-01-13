@@ -1,0 +1,223 @@
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+  min-height: 100vh;
+  background: #f5f5f5;
+}
+
+.toolbar {
+  margin-bottom: 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 20px;
+  border-bottom: 3px solid #4F6F52;
+}
+
+.toolbar h2 {
+  margin: 0;
+  color: #2b2b2b;
+  font-size: 26px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.tabs {
+  display: flex;
+  gap: 10px;
+}
+
+.tab-button {
+  padding: 11px 22px;
+  border: 2px solid #d0d0d0;
+  background: white;
+  color: #2b2b2b;
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.tab-button:hover {
+  background: #fafafa;
+  border-color: #4F6F52;
+}
+
+.tab-button.active {
+  background: #4F6F52;
+  color: white;
+  border-color: #4F6F52;
+}
+
+.badge-count {
+  background: #d32f2f;
+  color: white;
+  padding: 3px 8px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.loading, .empty-state {
+  background: white;
+  padding: 40px;
+  border-radius: 4px;
+  text-align: center;
+  font-size: 14px;
+  color: #6b6b6b;
+  border: 1px solid #e8e8e8;
+}
+
+.content {
+  background: white;
+  padding: 0;
+  border-radius: 4px;
+  border: 1px solid #e8e8e8;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  border-left: 4px solid #4F6F52;
+}
+
+.users-table {
+  overflow-x: auto;
+}
+
+.users-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.users-table thead {
+  background: #2b2b2b;
+}
+
+.users-table th {
+  padding: 14px 20px;
+  text-align: left;
+  font-weight: 700;
+  color: white;
+  border-bottom: none;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.users-table td {
+  padding: 14px 20px;
+  border-bottom: 1px solid #e8e8e8;
+  color: #2b2b2b;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.users-table tbody tr:hover {
+  background: #fafafa;
+}
+
+.user-name {
+  font-weight: 700;
+  color: #2b2b2b;
+}
+
+.badge {
+  padding: 5px 12px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-block;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border: 1px solid;
+}
+
+.badge-manager {
+  background: #e8f4e8;
+  color: #2d5a2d;
+  border-color: #4F6F52;
+}
+
+.badge-viewer {
+  background: #f5f5f5;
+  color: #2b2b2b;
+  border-color: #6b6b6b;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-approve, .btn-reject {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.btn-approve {
+  background: #4F6F52;
+  color: white;
+}
+
+.btn-approve:hover {
+  background: #3D5A3D;
+  box-shadow: 0 4px 12px rgba(79, 111, 82, 0.3);
+}
+
+.btn-reject {
+  background: #d32f2f;
+  color: white;
+}
+
+.btn-reject:hover {
+  background: #a01010;
+  box-shadow: 0 4px 12px rgba(211, 47, 47, 0.3);
+}
+
+.requests-table {
+  overflow-x: auto;
+}
+
+.requests-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.requests-table thead {
+  background: #2b2b2b;
+}
+
+.requests-table th {
+  padding: 14px 20px;
+  text-align: left;
+  font-weight: 700;
+  color: white;
+  border-bottom: none;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.requests-table td {
+  padding: 14px 20px;
+  border-bottom: 1px solid #e8e8e8;
+  color: #2b2b2b;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.requests-table tbody tr:hover {
+  background: #fafafa;
+}

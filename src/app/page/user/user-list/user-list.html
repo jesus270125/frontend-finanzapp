@@ -1,0 +1,91 @@
+<div class="container">
+  <div class="toolbar">
+    <h2>Gestión de Usuarios</h2>
+    <div class="tabs">
+      <button 
+        [class.active]="activeTab === 'users'" 
+        (click)="activeTab = 'users'"
+        class="tab-button">
+        Usuarios Activos
+      </button>
+      <button 
+        [class.active]="activeTab === 'requests'" 
+        (click)="activeTab = 'requests'"
+        class="tab-button">
+        Solicitudes Pendientes
+        <span *ngIf="pendingRequests.length > 0" class="badge-count">{{ pendingRequests.length }}</span>
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading">
+    Cargando usuarios...
+  </div>
+
+  <!-- Tab Usuarios Activos -->
+  <div *ngIf="!loading && activeTab === 'users'" class="content">
+    <div *ngIf="users.length === 0" class="empty-state">
+      <p>No hay usuarios registrados</p>
+    </div>
+
+    <div *ngIf="users.length > 0" class="users-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Usuario</th>
+            <th>Rol</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let user of users">
+            <td class="user-name">{{ user.userName }}</td>
+            <td>
+              <span [class]="'badge ' + getRoleBadge(user.role)">
+                {{ getRoleName(user.role) }}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Tab Solicitudes Pendientes -->
+  <div *ngIf="activeTab === 'requests'" class="content">
+    <div *ngIf="pendingRequests.length === 0" class="empty-state">
+      <p>No hay solicitudes pendientes</p>
+    </div>
+
+    <div *ngIf="pendingRequests.length > 0" class="requests-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Usuario</th>
+            <th>Rol Solicitado</th>
+            <th>Fecha</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let request of pendingRequests">
+            <td class="user-name">{{ request.userName }}</td>
+            <td>
+              <span [class]="'badge ' + getRoleBadge(request.requestedRole)">
+                {{ getRoleName(request.requestedRole) }}
+              </span>
+            </td>
+            <td>{{ request.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td class="actions">
+              <button class="btn-approve" (click)="approveRequest(request.idUserRequest)">
+                ✓ Aprobar
+              </button>
+              <button class="btn-reject" (click)="rejectRequest(request.idUserRequest)">
+                ✗ Rechazar
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

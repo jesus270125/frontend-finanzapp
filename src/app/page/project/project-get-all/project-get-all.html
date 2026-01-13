@@ -1,0 +1,95 @@
+<div class="container">
+  <header class="header" *ngIf="userRole !== 'ADMINISTRATOR'">
+    <div class="header-left">
+      <h1>FINANZAPP - Gestión de Proyectos</h1>
+    </div>
+    <div class="header-right">
+      <span class="user-info">{{ userName }} ({{ userRole }})</span>
+      <button class="btn-secondary" (click)="logout()">Cerrar Sesión</button>
+    </div>
+  </header>
+
+  <!-- Filtros de búsqueda -->
+  <div class="filters-section">
+    <div class="filter-group">
+      <input 
+        type="text" 
+        class="search-input" 
+        placeholder="Buscar por nombre o cliente..."
+        [(ngModel)]="searchText"
+        (input)="onFilterChange()">
+      
+      <select class="status-filter" [(ngModel)]="statusFilter" (change)="onFilterChange()">
+        <option value="">Todos los estados</option>
+        <option value="GREEN">Saludables</option>
+        <option value="YELLOW">Precaución</option>
+        <option value="RED">Críticos</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <button *ngIf="canCreate()" class="btn-primary" (click)="newProject()">
+      + Nuevo Proyecto
+    </button>
+    <button *ngIf="canExport()" class="btn-success" (click)="exportAllToExcel()">
+      📊 Exportar Todos a Excel
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="loading">
+    Cargando proyectos...
+  </div>
+
+  <div *ngIf="!loading && projects.length === 0" class="empty-state">
+    <p>No hay proyectos registrados</p>
+  </div>
+
+  <div class="projects-grid">
+    <div *ngFor="let project of projects" class="project-card">
+      <div class="project-header">
+        <h3>{{ project.name }}</h3>
+        <span [class]="'status-badge ' + getStatusClass(project.status)">
+          {{ getStatusText(project.status) }}
+        </span>
+      </div>
+
+      <div class="project-info">
+        <p class="client"><strong>Cliente:</strong> {{ project.clientName }}</p>
+      </div>
+
+      <div class="budget-info">
+        <div class="budget-row">
+          <span>Presupuesto Total:</span>
+          <strong>S/. {{ project.totalBudget | number:'1.2-2' }}</strong>
+        </div>
+        <div class="budget-row">
+          <span>Total Gastado:</span>
+          <strong>S/. {{ project.totalSpent | number:'1.2-2' }}</strong>
+        </div>
+        <div class="budget-row">
+          <span>Disponible:</span>
+          <strong class="available">S/. {{ project.availableBudget | number:'1.2-2' }}</strong>
+        </div>
+      </div>
+
+      <div class="progress-bar">
+        <div
+          class="progress-fill"
+          [style.width.%]="project.usagePercentage"
+          [class]="getStatusClass(project.status)">
+        </div>
+      </div>
+      <p class="progress-text">{{ project.usagePercentage | number:'1.1-1' }}% utilizado</p>
+
+      <div class="project-actions">
+        <button class="btn-detail" (click)="viewDetail(project.idProject)">
+          Ver Detalle
+        </button>
+        <button *ngIf="canDelete()" class="btn-delete" (click)="deleteProject(project.idProject, project.name)">
+          Eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

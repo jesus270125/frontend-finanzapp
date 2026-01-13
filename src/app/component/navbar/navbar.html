@@ -1,0 +1,18 @@
+<nav class="navbar" *ngIf="showNavbar && isLoggedIn && isAdmin()">
+  <div class="navbar-container">
+    <div class="navbar-left">
+      <h1 class="navbar-brand">FINANZAPP</h1>
+    </div>
+    
+    <div class="navbar-center">
+      <a routerLink="/dashboard" routerLinkActive="active" class="nav-link">Dashboard</a>
+      <a routerLink="/projects" routerLinkActive="active" class="nav-link">Proyectos</a>
+      <a routerLink="/users" routerLinkActive="active" class="nav-link">Usuarios</a>
+    </div>
+    
+    <div class="navbar-right">
+      <span class="user-info">{{ userName }} ({{ userRole }})</span>
+      <button class="btn-logout" (click)="logout()">Cerrar Sesión</button>
+    </div>
+  </div>
+</nav>

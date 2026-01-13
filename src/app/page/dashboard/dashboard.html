@@ -1,0 +1,181 @@
+<div class="container">
+  <div class="page-header">
+    <h2>Dashboard - Estadísticas Generales</h2>
+  </div>
+
+  <div *ngIf="loading" class="loading">
+    Cargando estadísticas...
+  </div>
+
+  <!-- Dashboard Content -->
+  <div *ngIf="!loading && stats" class="dashboard-content">
+    
+    <!-- Cards de Estadísticas Principales -->
+    <div class="stats-grid">
+      <!-- Total Proyectos -->
+      <div class="stat-card stat-primary">
+        <div class="stat-icon">P</div>
+        <div class="stat-info">
+          <h3>{{stats.totalProjects}}</h3>
+          <p>Proyectos Totales</p>
+        </div>
+      </div>
+
+      <!-- Proyectos GREEN -->
+      <div class="stat-card stat-success">
+        <div class="stat-icon">✓</div>
+        <div class="stat-info">
+          <h3>{{stats.greenProjects}}</h3>
+          <p>Proyectos Saludables</p>
+        </div>
+      </div>
+
+      <!-- Proyectos YELLOW -->
+      <div class="stat-card stat-warning">
+        <div class="stat-icon">!</div>
+        <div class="stat-info">
+          <h3>{{stats.yellowProjects}}</h3>
+          <p>Proyectos en Precaución</p>
+        </div>
+      </div>
+
+      <!-- Proyectos RED -->
+      <div class="stat-card stat-danger">
+        <div class="stat-icon">×</div>
+        <div class="stat-info">
+          <h3>{{stats.redProjects}}</h3>
+          <p>Proyectos Críticos</p>
+        </div>
+      </div>
+
+      <!-- Total Gastos -->
+      <div class="stat-card stat-info">
+        <div class="stat-icon">G</div>
+        <div class="stat-info">
+          <h3>{{stats.totalExpenses}}</h3>
+          <p>Gastos Registrados</p>
+        </div>
+      </div>
+
+      <!-- Presupuesto Total -->
+      <div class="stat-card stat-budget">
+        <div class="stat-icon">$</div>
+        <div class="stat-info">
+          <h3>S/ {{stats.totalBudget | number:'1.2-2'}}</h3>
+          <p>Presupuesto Total</p>
+        </div>
+      </div>
+
+      <!-- Total Gastado -->
+      <div class="stat-card stat-spent">
+        <div class="stat-icon">↓</div>
+        <div class="stat-info">
+          <h3>S/ {{stats.totalSpent | number:'1.2-2'}}</h3>
+          <p>Total Gastado</p>
+        </div>
+      </div>
+
+      <!-- Disponible -->
+      <div class="stat-card stat-available">
+        <div class="stat-icon">↑</div>
+        <div class="stat-info">
+          <h3>S/ {{stats.availableBudget | number:'1.2-2'}}</h3>
+          <p>Presupuesto Disponible</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gráficos Interactivos -->
+    <div class="charts-section">
+      <div class="chart-card">
+        <h3>Tendencia de Gastos (Últimos 6 Meses)</h3>
+        <div class="chart-container">
+          <canvas id="monthlyChart"></canvas>
+        </div>
+      </div>
+      
+      <div class="chart-card">
+        <h3>Distribución por Categoría</h3>
+        <div class="chart-container">
+          <canvas id="categoryChart"></canvas>
+        </div>
+      </div>
+      
+      <div class="chart-card full-width">
+        <h3>Comparativa de Proyectos (Presupuesto vs Gastado)</h3>
+        <div class="chart-container">
+          <canvas id="projectChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra de Uso General -->
+    <div class="usage-section">
+      <h2>Uso de Presupuesto Global</h2>
+      <div class="progress-container">
+        <div class="progress" style="height: 40px;">
+          <div class="progress-bar" 
+               [ngClass]="{
+                 'bg-success': stats.usagePercentage < 70,
+                 'bg-warning': stats.usagePercentage >= 70 && stats.usagePercentage < 85,
+                 'bg-danger': stats.usagePercentage >= 85
+               }"
+               [style.width.%]="stats.usagePercentage"
+               role="progressbar">
+            {{stats.usagePercentage | number:'1.2-2'}}%
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Categorías y Proyectos -->
+    <div class="top-sections">
+      <!-- Top Categorías -->
+      <div class="top-card">
+        <h2>Top Categorías por Gasto</h2>
+        <div *ngIf="stats.topCategories && stats.topCategories.length > 0" class="top-list">
+          <div *ngFor="let cat of stats.topCategories; let i = index" class="top-item">
+            <div class="top-rank">{{i + 1}}</div>
+            <div class="top-details">
+              <strong>{{cat.categoryName}}</strong>
+              <span class="text-muted">{{cat.expenseCount}} gastos</span>
+            </div>
+            <div class="top-amount">S/ {{cat.totalAmount | number:'1.2-2'}}</div>
+          </div>
+        </div>
+        <p *ngIf="!stats.topCategories || stats.topCategories.length === 0" class="text-muted">
+          No hay datos disponibles
+        </p>
+      </div>
+
+      <!-- Top Proyectos -->
+      <div class="top-card">
+        <h2>Top Proyectos por Gasto</h2>
+        <div *ngIf="stats.topProjects && stats.topProjects.length > 0" class="top-list">
+          <div *ngFor="let proj of stats.topProjects; let i = index" class="top-item">
+            <div class="top-rank">{{i + 1}}</div>
+            <div class="top-details">
+              <strong>{{proj.projectName}}</strong>
+              <div class="small-progress">
+                <div class="progress" style="height: 8px;">
+                  <div class="progress-bar" 
+                       [ngClass]="getStatusClass(proj.status)"
+                       [style.width.%]="proj.usagePercentage">
+                  </div>
+                </div>
+                <span class="text-muted">{{proj.usagePercentage | number:'1.1-1'}}% usado</span>
+              </div>
+            </div>
+            <div class="top-amount">
+              <div>S/ {{proj.totalSpent | number:'1.2-2'}}</div>
+              <small class="text-muted">de S/ {{proj.totalBudget | number:'1.2-2'}}</small>
+            </div>
+          </div>
+        </div>
+        <p *ngIf="!stats.topProjects || stats.topProjects.length === 0" class="text-muted">
+          No hay datos disponibles
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

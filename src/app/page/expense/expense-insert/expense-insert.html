@@ -1,0 +1,97 @@
+<div class="container">
+  <div class="form-card">
+    <h2>Registrar Gasto</h2>
+
+    <form [formGroup]="formExpense" (ngSubmit)="createExpense()">
+      <div class="form-group">
+        <label for="idProject">Proyecto *</label>
+        <select id="idProject" formControlName="idProject" class="form-control">
+          <option value="">Seleccione un proyecto</option>
+          <option *ngFor="let project of projects" [value]="project.idProject">
+            {{ project.name }} - Disponible: S/. {{ project.availableBudget | number:'1.2-2' }}
+          </option>
+        </select>
+      </div>
+
+      <div *ngIf="formExpense.value.idProject" class="project-info">
+        <p><strong>Estado:</strong>
+          <span [class]="'badge-' + getSelectedProject()?.status?.toLowerCase()">
+            {{ getSelectedProject()?.status === 'GREEN' ? 'Saludable' :
+               getSelectedProject()?.status === 'YELLOW' ? 'Precaución' : 'Crítico' }}
+          </span>
+        </p>
+        <p><strong>Presupuesto disponible:</strong> S/. {{ getSelectedProject()?.availableBudget | number:'1.2-2' }}</p>
+      </div>
+
+      <div class="form-group">
+        <label for="idCategory">Categoría *</label>
+        <select id="idCategory" formControlName="idCategory" class="form-control">
+          <option value="">Seleccione una categoría</option>
+          <option *ngFor="let category of categories" [value]="category.idCategory">
+            {{ category.name }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="description">Descripción *</label>
+        <textarea
+          id="description"
+          formControlName="description"
+          placeholder="Describa el gasto"
+          rows="3"
+          class="form-control"
+        ></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="amount">Monto (S/.) *</label>
+          <input
+            type="number"
+            id="amount"
+            formControlName="amount"
+            placeholder="0.00"
+            step="0.01"
+            min="0"
+            class="form-control"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="expenseDate">Fecha *</label>
+          <input
+            type="date"
+            id="expenseDate"
+            formControlName="expenseDate"
+            class="form-control"
+          />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="responsibleName">Responsable *</label>
+        <input
+          type="text"
+          id="responsibleName"
+          formControlName="responsibleName"
+          placeholder="Nombre del responsable"
+          class="form-control"
+        />
+      </div>
+
+      <div *ngIf="message" [class]="'message message-' + messageType">
+        {{ message }}
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="cancel()" [disabled]="loading">
+          Cancelar
+        </button>
+        <button type="submit" class="btn-primary" [disabled]="loading">
+          {{ loading ? 'Registrando...' : 'Registrar Gasto' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
